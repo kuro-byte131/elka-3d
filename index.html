@@ -7,28 +7,44 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <style>
-    body { margin: 0; overflow: hidden; font-family: sans-serif; background: #000; }
+    body { margin: 0; overflow: hidden; font-family: sans-serif; background: #0b192c; color: #fff; }
+    #start-screen {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #0b192c; z-index: 10000;
+      padding: 20px; text-align: center;
+    }
+    #start-btn {
+      background: #2e7d32; color: #fff; border: none; padding: 16px 32px;
+      font-size: 18px; font-weight: bold; border-radius: 30px; cursor: pointer;
+      box-shadow: 0 4px 15px rgba(46, 125, 50, 0.5); margin-top: 20px;
+    }
+    #status { margin-top: 15px; font-size: 14px; color: #ffd54f; max-width: 90%; }
     #hint {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
       background: rgba(0, 0, 0, 0.75); color: #fff; padding: 12px 20px;
       border-radius: 20px; font-size: 14px; z-index: 9999; text-align: center;
-      max-width: 85%;
     }
   </style>
 </head>
 <body>
-  <div id="hint">Запуск камеры... Наведите на метку ✨</div>
+  <div id="start-screen">
+    <h2>🎄 Новогодняя 3D-Ёлка</h2>
+    <p>Нажмите кнопку ниже и разрешите доступ к камере</p>
+    <button id="start-btn">Запустить камеру ✨</button>
+    <div id="status"></div>
+  </div>
+
+  <div id="hint">Наведите камеру на метку на стене ✨</div>
 
   <a-scene
     id="ar-scene"
-    mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
     <a-light type="ambient" color="#ffffff" intensity="0.8"></a-light>
     <a-light type="directional" color="#fff5e4" intensity="1.2" position="1 2 2"></a-light>
 
@@ -49,16 +65,33 @@
   </a-scene>
 
   <script>
+    const startBtn = document.getElementById('start-btn');
+    const startScreen = document.getElementById('start-screen');
+    const statusText = document.getElementById('status');
     const hint = document.getElementById('hint');
     const sceneEl = document.getElementById('ar-scene');
 
-    sceneEl.addEventListener("arReady", () => {
-      hint.innerText = "Камера готова! Наведите на метку ✨";
+    startBtn.addEventListener('click', async () => {
+      statusText.innerText = "Подключение к камере...";
+      try {
+        if (!window.AFRAME) {
+          throw new Error("Библиотека A-Frame не загрузилась. Проверьте интернет.");
+        }
+        const arSystem = sceneEl.systems["mindar-image-system"];
+        if (!arSystem) {
+          throw new Error("Движок MindAR не готов. Подождите 3 секунды и нажмите снова.");
+        }
+        await arSystem.start();
+        startScreen.style.display = "none";
+        hint.style.display = "block";
+      } catch (err) {
+        statusText.innerText = "Ошибка: " + (err.message || err);
+      }
     });
 
     sceneEl.addEventListener("arError", (event) => {
-      hint.style.background = "rgba(183, 28, 28, 0.9)";
-      hint.innerText = "Ошибка запуска камеры или загрузки targets.mind. Проверьте разрешения сайта и наличие файла targets.mind.";
+      startScreen.style.display = "flex";
+      statusText.innerText = "Сбой AR: проверьте разрешение на камеру в настройках браузера и наличие файла targets.mind.";
     });
 
     const deco = document.getElementById("decorations");
