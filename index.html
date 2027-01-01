@@ -2,40 +2,145 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Новогодняя 3D-Ёлка WebAR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>С Новым Годом! 🎄 AR-Ёлка</title>
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
   <style>
-    body { margin: 0; overflow: hidden; font-family: sans-serif; background: #0b192c; color: #fff; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #071120; color: #fff;
+    }
+
+    /* Стартовый экран (Glassmorphism) */
     #start-screen {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; background: #0b192c; z-index: 10000;
-      padding: 20px; text-align: center;
+      position: fixed; inset: 0; z-index: 10000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      background: radial-gradient(circle at top, #132c4e 0%, #071120 75%);
     }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px; padding: 32px 24px;
+      max-width: 380px; width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .icon-badge {
+      font-size: 54px; margin-bottom: 12px; display: inline-block;
+      filter: drop-shadow(0 6px 16px rgba(255, 215, 0, 0.35));
+    }
+    h1 { font-size: 24px; margin: 0 0 10px; font-weight: 700; letter-spacing: -0.3px; }
+    p.subtitle { font-size: 15px; line-height: 1.45; color: #cfd8dc; margin: 0 0 24px; }
+
     #start-btn {
-      background: #2e7d32; color: #fff; border: none; padding: 16px 32px;
-      font-size: 18px; font-weight: bold; border-radius: 30px; cursor: pointer;
-      box-shadow: 0 4px 15px rgba(46, 125, 50, 0.5); margin-top: 20px;
+      width: 100%; background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+      color: #fff; border: none; padding: 16px 24px;
+      font-size: 17px; font-weight: 600; border-radius: 16px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(46, 125, 50, 0.45);
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    #status { margin-top: 15px; font-size: 14px; color: #ffd54f; max-width: 90%; }
-    #hint {
-      display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.75); color: #fff; padding: 12px 20px;
-      border-radius: 20px; font-size: 14px; z-index: 9999; text-align: center;
+    #start-btn:active { transform: scale(0.97); }
+    #start-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    #webview-warning {
+      display: none; margin-top: 16px; padding: 12px 14px;
+      background: rgba(255, 193, 7, 0.15); border: 1px solid rgba(255, 193, 7, 0.4);
+      border-radius: 14px; font-size: 13px; line-height: 1.4; color: #ffe082; text-align: left;
     }
+    #status { margin-top: 14px; font-size: 13px; color: #ff8a80; line-height: 1.4; }
+
+    /* Интерфейс поверх камеры */
+    #ar-ui { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 9000; }
+
+    .top-bar {
+      position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pill {
+      background: rgba(10, 20, 35, 0.65);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    }
+
+    /* Рамка прицела для сканирования метки */
+    #scan-frame {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 220px; height: 220px; transition: opacity 0.3s ease;
+    }
+    .corner {
+      position: absolute; width: 32px; height: 32px;
+      border-color: rgba(255, 215, 0, 0.85); border-style: solid;
+    }
+    .tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-radius: 12px 0 0 0; }
+    .tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-radius: 0 12px 0 0; }
+    .bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 12px; }
+    .br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-radius: 0 0 12px 0; }
+
+    .bottom-bar {
+      position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 16px; right: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    #hint-box {
+      background: rgba(10, 20, 35, 0.75);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 18px; border-radius: 20px; font-size: 14px; text-align: center;
+    }
+    .controls { display: flex; gap: 10px; pointer-events: auto; }
+    .action-btn {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff; padding: 10px 16px; border-radius: 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .action-btn:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
+
+  <!-- 1. Экран приветствия -->
   <div id="start-screen">
-    <h2>🎄 Новогодняя 3D-Ёлка</h2>
-    <p>Нажмите кнопку ниже и разрешите доступ к камере</p>
-    <button id="start-btn">Запустить камеру ✨</button>
-    <div id="status"></div>
+    <div class="card">
+      <div class="icon-badge">🎄</div>
+      <h1>Новогоднее чудо в AR</h1>
+      <p class="subtitle">Нажмите кнопку ниже, разрешите доступ к камере и наведите телефон на метку с QR-кодом на стене</p>
+      <button id="start-btn">Открыть 3D-Ёлку ✨</button>
+      <div id="webview-warning">
+        ⚠️ <b>Похоже, страница открыта внутри мессенджера.</b><br/>
+        Если камера не включится, нажмите <b>⋮</b> (или <b>•••</b>) в углу экрана и выберите <b>«Открыть в браузере»</b> (Chrome / Safari).
+      </div>
+      <div id="status"></div>
+    </div>
   </div>
 
-  <div id="hint">Наведите камеру на метку на стене ✨</div>
+  <!-- 2. Интерфейс поверх камеры -->
+  <div id="ar-ui">
+    <div class="top-bar">
+      <div class="pill">🎄 С Новым Годом!</div>
+      <div class="pill" id="track-badge">Поиск метки...</div>
+    </div>
 
+    <div id="scan-frame">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="hint-box">Наведите камеру на квадратную метку на стене ✨</div>
+      <div class="controls">
+        <button class="action-btn" id="snow-btn">❄️ Снег: ВКЛ</button>
+        <button class="action-btn" id="scale-btn">🔍 Размер: 100%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Сцена MindAR -->
   <a-scene
     id="ar-scene"
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;"
@@ -45,55 +150,118 @@
     device-orientation-permission-ui="enabled: false"
   >
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <a-light type="ambient" color="#ffffff" intensity="0.8"></a-light>
-    <a-light type="directional" color="#fff5e4" intensity="1.2" position="1 2 2"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
+    <a-light type="directional" color="#fff5e4" intensity="1.25" position="1 2 2"></a-light>
 
-    <a-entity mindar-image-target="targetIndex: 0">
+    <a-entity id="target-anchor" mindar-image-target="targetIndex: 0">
       <a-entity id="christmas-tree" position="0 0 0.45" scale="0.8 0.8 0.8">
-        <a-octahedron position="0 0 0" radius="0.14" material="color: #ffd700; emissive: #ffaa00; emissiveIntensity: 0.8; metalness: 0.6; roughness: 0.2" animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-octahedron>
-        <a-cone position="0 -0.35 0" radius-bottom="0.35" radius-top="0.02" height="0.55" color="#1b5e20" roughness="0.85"></a-cone>
-        <a-cone position="0 -0.68 0" radius-bottom="0.52" radius-top="0.12" height="0.65" color="#144d19" roughness="0.85"></a-cone>
-        <a-cone position="0 -1.05 0" radius-bottom="0.70" radius-top="0.20" height="0.75" color="#0e3d13" roughness="0.85"></a-cone>
-        <a-cone position="0 -1.45 0" radius-bottom="0.88" radius-top="0.28" height="0.85" color="#0a2e0e" roughness="0.85"></a-cone>
-        <a-cylinder position="0 -1.95 0" radius="0.14" height="0.35" color="#4e342e" roughness="0.9"></a-cylinder>
-        <a-entity id="decorations"></a-entity>
-        <a-box position="-0.45 -1.95 0.35" width="0.32" height="0.28" depth="0.32" color="#c62828" roughness="0.5"><a-box position="0 0.01 0" width="0.33" height="0.29" depth="0.06" color="#ffd54f"></a-box><a-box position="0 0.01 0" width="0.06" height="0.29" depth="0.33" color="#ffd54f"></a-box></a-box>
-        <a-box position="0.42 -1.98 0.38" width="0.28" height="0.22" depth="0.28" color="#1565c0" roughness="0.5"><a-box position="0 0.01 0" width="0.29" height="0.23" depth="0.05" color="#ffffff"></a-box><a-box position="0 0.01 0" width="0.05" height="0.23" depth="0.29" color="#ffffff"></a-box></a-box>
-        <a-box position="0.05 -1.92 0.55" width="0.26" height="0.34" depth="0.26" color="#f9a825" roughness="0.4"><a-box position="0 0.01 0" width="0.27" height="0.35" depth="0.05" color="#b71c1c"></a-box><a-box position="0 0.01 0" width="0.05" height="0.35" depth="0.27" color="#b71c1c"></a-box></a-box>
+
+        <!-- Контейнер для внешней 3D-модели tree.glb (подгрузится автоматически, если файл есть) -->
+        <a-entity id="glb-holder"></a-entity>
+
+        <!-- Резервная процедурная ёлка (показывается, если tree.glb ещё не загружен) -->
+        <a-entity id="procedural-tree">
+          <a-octahedron position="0 0 0" radius="0.14" material="color: #ffd700; emissive: #ffaa00; emissiveIntensity: 0.85; metalness: 0.6; roughness: 0.2" animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-octahedron>
+          <a-cone position="0 -0.35 0" radius-bottom="0.35" radius-top="0.02" height="0.55" color="#1b5e20" roughness="0.85"></a-cone>
+          <a-cone position="0 -0.68 0" radius-bottom="0.52" radius-top="0.12" height="0.65" color="#144d19" roughness="0.85"></a-cone>
+          <a-cone position="0 -1.05 0" radius-bottom="0.70" radius-top="0.20" height="0.75" color="#0e3d13" roughness="0.85"></a-cone>
+          <a-cone position="0 -1.45 0" radius-bottom="0.88" radius-top="0.28" height="0.85" color="#0a2e0e" roughness="0.85"></a-cone>
+          <a-cylinder position="0 -1.95 0" radius="0.14" height="0.35" color="#4e342e" roughness="0.9"></a-cylinder>
+          <a-entity id="decorations"></a-entity>
+          <a-box position="-0.45 -1.95 0.35" width="0.32" height="0.28" depth="0.32" color="#c62828" roughness="0.5"><a-box position="0 0.01 0" width="0.33" height="0.29" depth="0.06" color="#ffd54f"></a-box><a-box position="0 0.01 0" width="0.06" height="0.29" depth="0.33" color="#ffd54f"></a-box></a-box>
+          <a-box position="0.42 -1.98 0.38" width="0.28" height="0.22" depth="0.28" color="#1565c0" roughness="0.5"><a-box position="0 0.01 0" width="0.29" height="0.23" depth="0.05" color="#ffffff"></a-box><a-box position="0 0.01 0" width="0.05" height="0.23" depth="0.29" color="#ffffff"></a-box></a-box>
+          <a-box position="0.05 -1.92 0.55" width="0.26" height="0.34" depth="0.26" color="#f9a825" roughness="0.4"><a-box position="0 0.01 0" width="0.27" height="0.35" depth="0.05" color="#b71c1c"></a-box><a-box position="0 0.01 0" width="0.05" height="0.35" depth="0.27" color="#b71c1c"></a-box></a-box>
+        </a-entity>
+
+        <!-- Контейнер для падающего 3D-снега -->
+        <a-entity id="snow-container"></a-entity>
       </a-entity>
     </a-entity>
   </a-scene>
 
   <script>
-    const startBtn = document.getElementById('start-btn');
-    const startScreen = document.getElementById('start-screen');
-    const statusText = document.getElementById('status');
-    const hint = document.getElementById('hint');
-    const sceneEl = document.getElementById('ar-scene');
+    // Определение встроенного браузера мессенджеров
+    const ua = navigator.userAgent || "";
+    if (/Telegram|WhatsApp|Instagram|FBAN|FBAV|VKAndroidApp/i.test(ua)) {
+      document.getElementById("webview-warning").style.display = "block";
+    }
 
-    startBtn.addEventListener('click', async () => {
-      statusText.innerText = "Подключение к камере...";
+    const startBtn = document.getElementById("start-btn");
+    const startScreen = document.getElementById("start-screen");
+    const statusText = document.getElementById("status");
+    const arUi = document.getElementById("ar-ui");
+    const scanFrame = document.getElementById("scan-frame");
+    const trackBadge = document.getElementById("track-badge");
+    const hintBox = document.getElementById("hint-box");
+    const sceneEl = document.getElementById("ar-scene");
+    const targetAnchor = document.getElementById("target-anchor");
+    const treeRoot = document.getElementById("christmas-tree");
+
+    // Автопроверка: если в репозиторий загружен файл tree.glb — используем его
+    fetch("./tree.glb", { method: "HEAD" }).then(res => {
+      if (res.ok) {
+        document.getElementById("procedural-tree").setAttribute("visible", "false");
+        const model = document.createElement("a-gltf-model");
+        model.setAttribute("src", "./tree.glb");
+        model.setAttribute("position", "0 -1.8 0");
+        model.setAttribute("scale", "1 1 1");
+        document.getElementById("glb-holder").appendChild(model);
+      }
+    }).catch(() => {});
+
+    startBtn.addEventListener("click", async () => {
+      startBtn.disabled = true;
+      startBtn.innerText = "Подключаем камеру...";
+      statusText.innerText = "";
       try {
-        if (!window.AFRAME) {
-          throw new Error("Локальный файл aframe.min.js не загружен. Проверьте, загружен ли он на GitHub.");
-        }
+        if (!window.AFRAME) throw new Error("Не загружен движок A-Frame.");
         const arSystem = sceneEl.systems["mindar-image-system"];
-        if (!arSystem) {
-          throw new Error("Движок MindAR не готов. Подождите 3 секунды и нажмите снова.");
-        }
+        if (!arSystem) throw new Error("Система AR ещё инициализируется. Нажмите снова.");
         await arSystem.start();
         startScreen.style.display = "none";
-        hint.style.display = "block";
+        arUi.style.display = "block";
       } catch (err) {
-        statusText.innerText = "Ошибка: " + (err.message || err);
+        startBtn.disabled = false;
+        startBtn.innerText = "Попробовать снова ✨";
+        statusText.innerText = "Не удалось включить камеру. Разрешите доступ в настройках браузера или откройте сайт в Chrome / Safari.";
       }
     });
 
-    sceneEl.addEventListener("arError", (event) => {
-      startScreen.style.display = "flex";
-      statusText.innerText = "Сбой AR: проверьте разрешение на камеру в настройках браузера и наличие файла targets.mind.";
+    targetAnchor.addEventListener("targetFound", () => {
+      scanFrame.style.opacity = "0";
+      trackBadge.innerText = "Метка активна ✨";
+      hintBox.innerText = "С Новым Годом! Отойдите на шаг, чтобы увидеть всю ёлку 🎁";
     });
 
+    targetAnchor.addEventListener("targetLost", () => {
+      scanFrame.style.opacity = "1";
+      trackBadge.innerText = "Поиск метки...";
+      hintBox.innerText = "Наведите камеру на квадратную метку на стене ✨";
+    });
+
+    // Кнопка управления снегом
+    const snowContainer = document.getElementById("snow-container");
+    const snowBtn = document.getElementById("snow-btn");
+    let snowEnabled = true;
+    snowBtn.addEventListener("click", () => {
+      snowEnabled = !snowEnabled;
+      snowContainer.setAttribute("visible", snowEnabled);
+      snowBtn.innerText = snowEnabled ? "❄️ Снег: ВКЛ" : "❄️ Снег: ВЫКЛ";
+    });
+
+    // Кнопка переключения масштаба ёлки
+    const scaleBtn = document.getElementById("scale-btn");
+    const scales = [0.8, 1.0, 1.25, 0.6];
+    const scaleLabels = ["100%", "125%", "150%", "75%"];
+    let scaleIdx = 0;
+    scaleBtn.addEventListener("click", () => {
+      scaleIdx = (scaleIdx + 1) % scales.length;
+      const s = scales[scaleIdx];
+      treeRoot.setAttribute("scale", `${s} ${s} ${s}`);
+      scaleBtn.innerText = `🔍 Размер: ${scaleLabels[scaleIdx]}`;
+    });
+
+    // Генерация гирлянды и шаров для резервной ёлки
     const deco = document.getElementById("decorations");
     const balls = ["#e53935", "#fdd835", "#1e88e5", "#8e24aa", "#00acc1", "#ff8f00"];
     const lights = ["#ffeb3b", "#ff5252", "#40c4ff", "#69f0ae", "#ea80fc"];
@@ -113,6 +281,20 @@
       s.setAttribute("radius", "0.055");
       s.setAttribute("material", `color: ${balls[i%6]}; metalness: 0.75; roughness: 0.15`);
       deco.appendChild(s);
+    }
+
+    // Генерация падающих снежинок
+    for (let i = 0; i < 40; i++) {
+      const x = (Math.random() - 0.5) * 2.2;
+      const z = (Math.random() - 0.5) * 1.6;
+      const startY = 0.3 + Math.random() * 0.6;
+      const dur = 3000 + Math.floor(Math.random() * 3000);
+      const flake = document.createElement("a-sphere");
+      flake.setAttribute("radius", "0.015");
+      flake.setAttribute("color", "#ffffff");
+      flake.setAttribute("position", `${x.toFixed(2)} ${startY.toFixed(2)} ${z.toFixed(2)}`);
+      flake.setAttribute("animation", `property: position; from: ${x.toFixed(2)} ${startY.toFixed(2)} ${z.toFixed(2)}; to: ${x.toFixed(2)} -2.1 ${z.toFixed(2)}; loop: true; dur: ${dur}; easing: linear; delay: ${i*100}`);
+      snowContainer.appendChild(flake);
     }
   </script>
 </body>
