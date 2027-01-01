@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Новогодняя 3D-Ёлка WebAR</title>
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="./aframe.min.js"></script>
+  <script src="./mindar-image-aframe.prod.js"></script>
   <style>
     body { margin: 0; overflow: hidden; font-family: sans-serif; background: #0b192c; color: #fff; }
     #start-screen {
@@ -75,7 +75,7 @@
       statusText.innerText = "Подключение к камере...";
       try {
         if (!window.AFRAME) {
-          throw new Error("Библиотека A-Frame не загрузилась. Проверьте интернет.");
+          throw new Error("Локальный файл aframe.min.js не загружен. Проверьте, загружен ли он на GitHub.");
         }
         const arSystem = sceneEl.systems["mindar-image-system"];
         if (!arSystem) {
