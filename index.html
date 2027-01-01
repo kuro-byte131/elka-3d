@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Новогодняя 3D-Ёлка 🎄</title>
+  <title>Волшебная 3D-Ёлка 2K 🎄</title>
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
   <style>
@@ -17,19 +17,19 @@
       position: fixed; inset: 0; z-index: 10000;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
-      background: radial-gradient(circle at top, #132c4e 0%, #071120 75%);
+      background: radial-gradient(circle at top, #1f170d 0%, #090b10 80%);
     }
     .card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 248, 230, 0.08);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 215, 100, 0.25);
       border-radius: 28px; padding: 32px 24px; max-width: 380px; width: 100%;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
     }
-    h1 { font-size: 24px; margin: 0 0 10px; font-weight: 700; }
-    p.subtitle { font-size: 15px; line-height: 1.45; color: #cfd8dc; margin: 0 0 24px; }
+    h1 { font-size: 24px; margin: 0 0 10px; font-weight: 700; color: #ffe082; }
+    p.subtitle { font-size: 15px; line-height: 1.45; color: #e0e0e0; margin: 0 0 24px; }
     #start-btn {
-      width: 100%; background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+      width: 100%; background: linear-gradient(135deg, #d32f2f 0%, #9a0007 100%);
       color: #fff; border: none; padding: 16px 24px;
       font-size: 17px; font-weight: 600; border-radius: 16px; cursor: pointer;
       box-shadow: 0 8px 24px rgba(211, 47, 47, 0.45);
@@ -46,33 +46,48 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .pill {
-      background: rgba(10, 20, 35, 0.65); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 12, 8, 0.68); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 215, 100, 0.25);
       padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
     }
     .bottom-bar {
-      position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 16px; right: 16px;
+      position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 12px; right: 12px;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
     #hint-box {
-      background: rgba(10, 20, 35, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 10px 18px; border-radius: 20px; font-size: 13px; text-align: center;
+      background: rgba(15, 12, 8, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 215, 100, 0.22);
+      padding: 9px 16px; border-radius: 20px; font-size: 13px; text-align: center;
     }
-    .controls { display: flex; gap: 8px; pointer-events: auto; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; }
     .action-btn {
-      background: rgba(10, 20, 35, 0.8); border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff; padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+      background: rgba(15, 12, 8, 0.82); border: 1px solid rgba(255, 215, 100, 0.3);
+      color: #fff; padding: 9px 13px; border-radius: 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
     }
   </style>
+  <script>
+    // Включаем 16-кратную анизотропную фильтрацию для максимальной четкости 2K-текстуры под любым углом
+    AFRAME.registerComponent('hq-texture', {
+      init: function () {
+        this.el.addEventListener('materialtextureloaded', (e) => {
+          const tex = e.detail.texture;
+          const renderer = this.el.sceneEl.renderer;
+          if (tex && renderer) {
+            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            tex.needsUpdate = true;
+          }
+        });
+      }
+    });
+  </script>
 </head>
 <body>
 
   <div id="start-screen">
     <div class="card">
       <div style="font-size: 52px; margin-bottom: 10px;">🎄</div>
-      <h1>Волшебная 3D-Ёлка</h1>
-      <p class="subtitle">Наведите камеру на метку на стене — ёлка с огоньками и подарками выдвинется в комнату</p>
+      <h1>Новогодняя 3D-Сказка</h1>
+      <p class="subtitle">Наведите камеру на метку на стене — ёлка с тёплым светом и живым снегопадом появится в комнате</p>
       <button id="start-btn">Зажечь 3D-Ёлку ✨</button>
       <div id="webview-warning">
         ⚠️ Откройте страницу в обычном браузере (нажмите <b>⋮</b> → <b>«Открыть в браузере»</b>).
@@ -83,14 +98,15 @@
 
   <div id="ar-ui">
     <div class="top-bar">
-      <div class="pill">🎄 3D-Сцена</div>
+      <div class="pill">🎄 2K Ultra HD</div>
       <div class="pill" id="track-badge">Наведите на метку</div>
     </div>
     <div class="bottom-bar">
-      <div id="hint-box">Покачайте телефоном влево-вправо для 3D-параллакса ✨</div>
+      <div id="hint-box">Покачайте телефоном влево-вправо для объёмного параллакса ✨</div>
       <div class="controls">
-        <button class="action-btn" id="pop-btn">🚀 Вынос вперёд: МАКС</button>
+        <button class="action-btn" id="pop-btn">🚀 Вынос: МАКС</button>
         <button class="action-btn" id="scale-btn">🔍 Размер: 100%</button>
+        <button class="action-btn" id="snow-btn">❄️ Снег: ВКЛ</button>
       </div>
     </div>
   </div>
@@ -99,47 +115,43 @@
     id="ar-scene"
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
-    renderer="colorManagement: true, alpha: true"
+    renderer="colorManagement: true, alpha: true, antialias: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
     <a-assets>
-      <img id="tree-tex" src="./tree_clean.png" crossorigin="anonymous" />
+      <img id="tree-tex" src="./tree_2k.png" crossorigin="anonymous" />
     </a-assets>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <a-light type="ambient" color="#ffffff" intensity="1.0"></a-light>
-    <a-light type="point" color="#ffca28" intensity="1.5" position="0 -0.4 1.3" distance="4"></a-light>
-
     <a-entity id="target-anchor" mindar-image-target="targetIndex: 0">
 
-      <!-- 1. Глубокий слой: мягкое тёплое сияние позади ёлки (Z = 0.25) -->
-      <a-circle position="0 -0.65 0.25" radius="0.95" material="color: #ffab00; opacity: 0.22; transparent: true; shader: flat"></a-circle>
-
-      <!-- 2. Основной контейнер вашей ёлки: вынесен далеко вперёд от стены (Z = 0.72), не крутится -->
+      <!-- Главный контейнер ёлки (не крутится, выдвинут вперед в комнату Z = 0.72) -->
       <a-entity id="christmas-tree" position="0 -0.65 0.72" scale="1.0 1.0 1.0">
 
-        <!-- Ваша ёлка (пропорции 0.85 : 1.0) -->
+        <!-- 2K текстура ёлки с теплым светом и плавными краями -->
         <a-plane
+          hq-texture
           src="#tree-tex"
           position="0 0 0"
-          width="1.85"
-          height="2.18"
-          material="transparent: true; alphaTest: 0.15; shader: flat; side: double"
+          width="1.80"
+          height="2.40"
+          material="transparent: true; shader: flat; side: double; depthWrite: false"
         ></a-plane>
 
-        <!-- 3. Объёмный передний слой (выступает ещё ближе к зрителю, Z от +0.08 до +0.45) -->
-        <!-- Светящаяся 3D-аура на красной звезде -->
-        <a-octahedron position="0 0.92 0.08" radius="0.06" material="color: #ff5252; emissive: #ff1744; emissiveIntensity: 1.5; opacity: 0.75; transparent: true"
-          animation="property: scale; from: 0.8 0.8 0.8; to: 1.35 1.35 1.35; dir: alternate; loop: true; dur: 1100"></a-octahedron>
+        <!-- Живое пульсирующее теплое сияние на звезде (макушка) -->
+        <a-circle position="0 0.96 0.04" radius="0.16"
+          material="color: #ffe082; opacity: 0.45; transparent: true; shader: flat"
+          animation="property: scale; from: 0.85 0.85 0.85; to: 1.25 1.25 1.25; dir: alternate; loop: true; dur: 1200; easing: easeInOutSine"></a-circle>
 
-        <!-- Тёплое 3D-свечение в фонарике слева внизу -->
-        <a-sphere position="-0.66 -0.82 0.10" radius="0.045" material="color: #fff59d; emissive: #ffb300; emissiveIntensity: 1.8; opacity: 0.85; transparent: true"
-          animation="property: material.emissiveIntensity; from: 1.0; to: 2.2; dir: alternate; loop: true; dur: 650"></a-sphere>
+        <!-- Живое теплое мерцание большого фонаря слева внизу -->
+        <a-circle position="-0.46 -0.82 0.04" radius="0.12"
+          material="color: #ffca28; opacity: 0.5; transparent: true; shader: flat"
+          animation="property: material.opacity; from: 0.25; to: 0.65; dir: alternate; loop: true; dur: 750"></a-circle>
 
-        <!-- Контейнер для мерцающих 3D-огоньков поверх ветвей и парящих искр -->
-        <a-entity id="foreground-3d"></a-entity>
+        <!-- 3D-слой живого падающего белого снега перед ёлкой в пространстве комнаты -->
+        <a-entity id="snow-layer"></a-entity>
 
       </a-entity>
 
@@ -161,29 +173,29 @@
     const targetAnchor = document.getElementById("target-anchor");
     const treeRoot = document.getElementById("christmas-tree");
 
-    // Эффект "вылета" ёлки из стены при распознавании метки
+    // Плавный выезд ёлки вперед из стены при обнаружении метки
     targetAnchor.addEventListener("targetFound", () => {
       trackBadge.innerText = "Ёлка в комнате ✨";
-      treeRoot.setAttribute("animation__pop", "property: position; from: 0 -0.65 -0.15; to: 0 -0.65 0.72; dur: 850; easing: easeOutBack");
+      treeRoot.setAttribute("animation__pop", "property: position; from: 0 -0.65 -0.10; to: 0 -0.65 0.72; dur: 850; easing: easeOutBack");
     });
 
     targetAnchor.addEventListener("targetLost", () => {
       trackBadge.innerText = "Поиск метки...";
     });
 
-    // Кнопка глубины выноса вперёд (Z)
+    // Кнопка регулировки выноса вперед (Z)
     const popBtn = document.getElementById("pop-btn");
     const zLevels = [0.72, 1.15, 0.35];
-    const zLabels = ["МАКС", "СУПЕР-ВЫНОС", "УМЕРЕННЫЙ"];
+    const zLabels = ["МАКС", "СУПЕР", "УМЕРЕННЫЙ"];
     let zIdx = 0;
     popBtn.addEventListener("click", () => {
       zIdx = (zIdx + 1) % zLevels.length;
       treeRoot.removeAttribute("animation__pop");
       treeRoot.setAttribute("position", `0 -0.65 ${zLevels[zIdx]}`);
-      popBtn.innerText = `🚀 Вынос вперёд: ${zLabels[zIdx]}`;
+      popBtn.innerText = `🚀 Вынос: ${zLabels[zIdx]}`;
     });
 
-    // Кнопка размера
+    // Кнопка масштаба
     const scaleBtn = document.getElementById("scale-btn");
     const scales = [1.0, 1.3, 0.75];
     const scaleLabels = ["100%", "130%", "75%"];
@@ -195,35 +207,33 @@
       scaleBtn.innerText = `🔍 Размер: ${scaleLabels[sIdx]}`;
     });
 
-    // Создаем 3D-огоньки поверх контура ёлки (Z = +0.06) и парящие частицы перед ней (Z = +0.25..+0.55)
-    const fg = document.getElementById("foreground-3d");
-    for (let i = 0; i < 28; i++) {
-      const t = i / 28; // от макушки к низу
-      const y = 0.65 - t * 1.32;
-      const halfWidth = 0.08 + t * 0.56;
-      const x = (Math.random() * 2 - 1) * halfWidth;
-      const z = 0.05 + (1 - Math.abs(x) / (halfWidth + 0.01)) * 0.12; // Центральные огоньки ближе к зрителю!
+    // Генерируем 65 объёмных белых снежинок, падающих перед ёлкой на разной глубине (Z от +0.10 до +0.75)
+    const snowLayer = document.getElementById("snow-layer");
+    for (let i = 0; i < 65; i++) {
+      const flake = document.createElement("a-sphere");
+      const x = (Math.random() - 0.5) * 1.75;
+      const z = 0.08 + Math.random() * 0.68;
+      const radius = 0.008 + Math.random() * 0.012;
+      const startY = 1.15 + Math.random() * 0.4;
+      const endY = -1.15;
+      const dur = 3500 + Math.random() * 4000;
+      const delay = Math.random() * 4000;
 
-      const bulb = document.createElement("a-sphere");
-      bulb.setAttribute("radius", "0.016");
-      bulb.setAttribute("position", `${x.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}`);
-      bulb.setAttribute("material", "color: #fff59d; emissive: #ffca28; emissiveIntensity: 1.8; shader: flat");
-      bulb.setAttribute("animation", `property: scale; from: 0.6 0.6 0.6; to: 1.4 1.4 1.4; dir: alternate; loop: true; dur: ${600 + (i%5)*180}; delay: ${i*60}`);
-      fg.appendChild(bulb);
+      flake.setAttribute("radius", radius.toFixed(4));
+      flake.setAttribute("position", `${x.toFixed(2)} ${startY.toFixed(2)} ${z.toFixed(2)}`);
+      flake.setAttribute("material", "color: #ffffff; opacity: 0.9; transparent: true; shader: flat");
+      flake.setAttribute("animation", `property: position; from: ${x.toFixed(2)} ${startY.toFixed(2)} ${z.toFixed(2)}; to: ${(x + (Math.random()-0.5)*0.25).toFixed(2)} ${endY} ${z.toFixed(2)}; loop: true; dur: ${Math.round(dur)}; delay: ${Math.round(delay)}; easing: linear`);
+      snowLayer.appendChild(flake);
     }
 
-    // Парящие золотые искры перед ёлкой в пространстве комнаты
-    for (let i = 0; i < 24; i++) {
-      const x = (Math.random() - 0.5) * 1.6;
-      const y = 0.8 - Math.random() * 1.7;
-      const z = 0.25 + Math.random() * 0.45;
-      const spark = document.createElement("a-octahedron");
-      spark.setAttribute("radius", "0.014");
-      spark.setAttribute("position", `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
-      spark.setAttribute("material", "color: #ffe082; emissive: #ffb300; emissiveIntensity: 1.5");
-      spark.setAttribute("animation", `property: position; from: ${x.toFixed(2)} ${(y+0.12).toFixed(2)} ${z.toFixed(2)}; to: ${x.toFixed(2)} ${(y-0.12).toFixed(2)} ${z.toFixed(2)}; dir: alternate; loop: true; dur: ${1700 + i*85}; easing: easeInOutSine`);
-      fg.appendChild(spark);
-    }
+    // Кнопка включения/выключения снегопада
+    const snowBtn = document.getElementById("snow-btn");
+    let snowOn = true;
+    snowBtn.addEventListener("click", () => {
+      snowOn = !snowOn;
+      snowLayer.setAttribute("visible", snowOn);
+      snowBtn.innerText = snowOn ? "❄️ Снег: ВКЛ" : "❄️ Снег: ВЫКЛ";
+    });
 
     startBtn.addEventListener("click", async () => {
       startBtn.disabled = true;
