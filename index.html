@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>3D-Портал с Ёлкой 🎄</title>
+  <title>Новогодняя 3D-Ёлка 🎄</title>
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
   <style>
@@ -29,10 +29,10 @@
     h1 { font-size: 24px; margin: 0 0 10px; font-weight: 700; }
     p.subtitle { font-size: 15px; line-height: 1.45; color: #cfd8dc; margin: 0 0 24px; }
     #start-btn {
-      width: 100%; background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+      width: 100%; background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
       color: #fff; border: none; padding: 16px 24px;
       font-size: 17px; font-weight: 600; border-radius: 16px; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(46, 125, 50, 0.45);
+      box-shadow: 0 8px 24px rgba(211, 47, 47, 0.45);
     }
     #webview-warning {
       display: none; margin-top: 16px; padding: 12px 14px;
@@ -65,34 +65,15 @@
       color: #fff; padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
   </style>
-  <script>
-    // Компонент невидимой маски стены (отсекает всё, что находится глубже плоскости стены)
-    AFRAME.registerComponent('wall-occluder', {
-      init: function () {
-        this.el.addEventListener('model-loaded', () => this.applyOcclusion());
-        this.applyOcclusion();
-      },
-      applyOcclusion: function () {
-        const mesh = this.el.getObject3D('mesh');
-        if (!mesh) return;
-        mesh.traverse((node) => {
-          if (node.isMesh) {
-            node.material.colorWrite = false;
-            node.renderOrder = -1;
-          }
-        });
-      }
-    });
-  </script>
 </head>
 <body>
 
   <div id="start-screen">
     <div class="card">
       <div style="font-size: 52px; margin-bottom: 10px;">🎄</div>
-      <h1>3D-Портал в комнату</h1>
-      <p class="subtitle">Наведите камеру на метку на стене — ёлка выдвинется прямо в пространство комнаты</p>
-      <button id="start-btn">Открыть портал ✨</button>
+      <h1>Волшебная 3D-Ёлка</h1>
+      <p class="subtitle">Наведите камеру на метку на стене — ёлка с огоньками и подарками выдвинется в комнату</p>
+      <button id="start-btn">Зажечь 3D-Ёлку ✨</button>
       <div id="webview-warning">
         ⚠️ Откройте страницу в обычном браузере (нажмите <b>⋮</b> → <b>«Открыть в браузере»</b>).
       </div>
@@ -102,11 +83,11 @@
 
   <div id="ar-ui">
     <div class="top-bar">
-      <div class="pill">🎄 3D-Режим</div>
+      <div class="pill">🎄 3D-Сцена</div>
       <div class="pill" id="track-badge">Наведите на метку</div>
     </div>
     <div class="bottom-bar">
-      <div id="hint-box">Покачайте телефоном влево-вправо, чтобы почувствовать объём ✨</div>
+      <div id="hint-box">Покачайте телефоном влево-вправо для 3D-параллакса ✨</div>
       <div class="controls">
         <button class="action-btn" id="pop-btn">🚀 Вынос вперёд: МАКС</button>
         <button class="action-btn" id="scale-btn">🔍 Размер: 100%</button>
@@ -118,51 +99,48 @@
     id="ar-scene"
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights: true, alpha: true"
+    renderer="colorManagement: true, alpha: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
+    <a-assets>
+      <img id="tree-tex" src="./tree_clean.png" crossorigin="anonymous" />
+    </a-assets>
+
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Контрастный студийный свет для максимального 3D-рельефа -->
-    <a-light type="ambient" color="#d9e6ff" intensity="0.55"></a-light>
-    <a-light type="directional" color="#fff4dc" intensity="1.6" position="1.5 2.5 3.0"></a-light>
-    <a-light type="point" color="#ffaa00" intensity="1.4" position="0 -0.5 1.4" distance="4"></a-light>
+    <a-light type="ambient" color="#ffffff" intensity="1.0"></a-light>
+    <a-light type="point" color="#ffca28" intensity="1.5" position="0 -0.4 1.3" distance="4"></a-light>
 
     <a-entity id="target-anchor" mindar-image-target="targetIndex: 0">
 
-      <!-- Невидимая маска вокруг проёма в стене (прячет заднюю часть ниши) -->
-      <a-plane wall-occluder position="0 1.6 -0.01" width="6" height="2.2"></a-plane>
-      <a-plane wall-occluder position="0 -2.6 -0.01" width="6" height="2.2"></a-plane>
-      <a-plane wall-occluder position="-1.85 -0.5 -0.01" width="2.5" height="3.0"></a-plane>
-      <a-plane wall-occluder position="1.85 -0.5 -0.01" width="2.5" height="3.0"></a-plane>
+      <!-- 1. Глубокий слой: мягкое тёплое сияние позади ёлки (Z = 0.25) -->
+      <a-circle position="0 -0.65 0.25" radius="0.95" material="color: #ffab00; opacity: 0.22; transparent: true; shader: flat"></a-circle>
 
-      <!-- Светящаяся золотая рамка портала прямо на стене (Z = 0) -->
-      <a-box position="0 0.52 0.01" width="1.26" height="0.05" depth="0.05" material="color: #ffd700; emissive: #ff9800; emissiveIntensity: 0.9"></a-box>
-      <a-box position="0 -1.52 0.01" width="1.26" height="0.05" depth="0.05" material="color: #ffd700; emissive: #ff9800; emissiveIntensity: 0.9"></a-box>
-      <a-box position="-0.61 -0.5 0.01" width="0.05" height="2.08" depth="0.05" material="color: #ffd700; emissive: #ff9800; emissiveIntensity: 0.9"></a-box>
-      <a-box position="0.61 -0.5 0.01" width="0.05" height="2.08" depth="0.05" material="color: #ffd700; emissive: #ff9800; emissiveIntensity: 0.9"></a-box>
+      <!-- 2. Основной контейнер вашей ёлки: вынесен далеко вперёд от стены (Z = 0.72), не крутится -->
+      <a-entity id="christmas-tree" position="0 -0.65 0.72" scale="1.0 1.0 1.0">
 
-      <!-- Глубокая ниша внутри стены (уходит на -0.65 вглубь стены) -->
-      <a-plane position="0 -0.5 -0.65" width="1.2" height="2.0" color="#081426" roughness="0.9"></a-plane>
-      <a-plane position="0 -1.5 -0.1" rotation="-90 0 0" width="1.2" height="1.1" color="#e3f2fd" roughness="0.8"></a-plane>
+        <!-- Ваша ёлка (пропорции 0.85 : 1.0) -->
+        <a-plane
+          src="#tree-tex"
+          position="0 0 0"
+          width="1.85"
+          height="2.18"
+          material="transparent: true; alphaTest: 0.15; shader: flat; side: double"
+        ></a-plane>
 
-      <!-- Контейнер ёлки: стоит неподвижно, но сильно выдвинут наружу из стены (Z = 0.75) -->
-      <a-entity id="christmas-tree" position="0 0.35 0.75" scale="0.72 0.72 0.72">
-        <a-entity id="glb-holder"></a-entity>
+        <!-- 3. Объёмный передний слой (выступает ещё ближе к зрителю, Z от +0.08 до +0.45) -->
+        <!-- Светящаяся 3D-аура на красной звезде -->
+        <a-octahedron position="0 0.92 0.08" radius="0.06" material="color: #ff5252; emissive: #ff1744; emissiveIntensity: 1.5; opacity: 0.75; transparent: true"
+          animation="property: scale; from: 0.8 0.8 0.8; to: 1.35 1.35 1.35; dir: alternate; loop: true; dur: 1100"></a-octahedron>
 
-        <!-- Запасная объёмная ёлка, если tree.glb ещё не загружен -->
-        <a-entity id="procedural-tree">
-          <a-octahedron position="0 0 0" radius="0.14" material="color: #ffd700; emissive: #ffaa00; emissiveIntensity: 0.9; metalness: 0.7; roughness: 0.15"></a-octahedron>
-          <a-cone position="0 -0.35 0" radius-bottom="0.35" radius-top="0.02" height="0.55" color="#1b5e20" roughness="0.8"></a-cone>
-          <a-cone position="0 -0.68 0" radius-bottom="0.52" radius-top="0.12" height="0.65" color="#144d19" roughness="0.8"></a-cone>
-          <a-cone position="0 -1.05 0" radius-bottom="0.70" radius-top="0.20" height="0.75" color="#0e3d13" roughness="0.8"></a-cone>
-          <a-cone position="0 -1.45 0" radius-bottom="0.88" radius-top="0.28" height="0.85" color="#0a2e0e" roughness="0.8"></a-cone>
-          <a-cylinder position="0 -1.95 0" radius="0.14" height="0.35" color="#4e342e" roughness="0.9"></a-cylinder>
-        </a-entity>
+        <!-- Тёплое 3D-свечение в фонарике слева внизу -->
+        <a-sphere position="-0.66 -0.82 0.10" radius="0.045" material="color: #fff59d; emissive: #ffb300; emissiveIntensity: 1.8; opacity: 0.85; transparent: true"
+          animation="property: material.emissiveIntensity; from: 1.0; to: 2.2; dir: alternate; loop: true; dur: 650"></a-sphere>
 
-        <!-- Передний слой объёма: парящие перед ёлкой золотые искры и снежинки ближе к зрителю -->
+        <!-- Контейнер для мерцающих 3D-огоньков поверх ветвей и парящих искр -->
         <a-entity id="foreground-3d"></a-entity>
+
       </a-entity>
 
     </a-entity>
@@ -183,44 +161,32 @@
     const targetAnchor = document.getElementById("target-anchor");
     const treeRoot = document.getElementById("christmas-tree");
 
-    // Подгружаем вашу созданную модель tree.glb (не крутится, вынесена вперёд)
-    fetch("./tree.glb", { method: "HEAD" }).then(res => {
-      if (res.ok) {
-        document.getElementById("procedural-tree").setAttribute("visible", "false");
-        const model = document.createElement("a-gltf-model");
-        model.setAttribute("src", "./tree.glb");
-        model.setAttribute("position", "0 0 0");
-        model.setAttribute("scale", "1 1 1");
-        document.getElementById("glb-holder").appendChild(model);
-      }
-    }).catch(() => {});
-
-    // Анимация "вываливания" из стены при наведении камеры на метку
+    // Эффект "вылета" ёлки из стены при распознавании метки
     targetAnchor.addEventListener("targetFound", () => {
-      trackBadge.innerText = "Портал открыт ✨";
-      treeRoot.setAttribute("animation__pop", "property: position; from: 0 0.35 -0.35; to: 0 0.35 0.75; dur: 900; easing: easeOutBack");
+      trackBadge.innerText = "Ёлка в комнате ✨";
+      treeRoot.setAttribute("animation__pop", "property: position; from: 0 -0.65 -0.15; to: 0 -0.65 0.72; dur: 850; easing: easeOutBack");
     });
 
     targetAnchor.addEventListener("targetLost", () => {
       trackBadge.innerText = "Поиск метки...";
     });
 
-    // Кнопка регулировки глубины выноса вперёд (Z)
+    // Кнопка глубины выноса вперёд (Z)
     const popBtn = document.getElementById("pop-btn");
-    const zLevels = [0.75, 1.15, 0.35];
+    const zLevels = [0.72, 1.15, 0.35];
     const zLabels = ["МАКС", "СУПЕР-ВЫНОС", "УМЕРЕННЫЙ"];
     let zIdx = 0;
     popBtn.addEventListener("click", () => {
       zIdx = (zIdx + 1) % zLevels.length;
       treeRoot.removeAttribute("animation__pop");
-      treeRoot.setAttribute("position", `0 0.35 ${zLevels[zIdx]}`);
+      treeRoot.setAttribute("position", `0 -0.65 ${zLevels[zIdx]}`);
       popBtn.innerText = `🚀 Вынос вперёд: ${zLabels[zIdx]}`;
     });
 
-    // Кнопка масштаба
+    // Кнопка размера
     const scaleBtn = document.getElementById("scale-btn");
-    const scales = [0.72, 0.95, 0.50];
-    const scaleLabels = ["100%", "130%", "70%"];
+    const scales = [1.0, 1.3, 0.75];
+    const scaleLabels = ["100%", "130%", "75%"];
     let sIdx = 0;
     scaleBtn.addEventListener("click", () => {
       sIdx = (sIdx + 1) % scales.length;
@@ -229,23 +195,39 @@
       scaleBtn.innerText = `🔍 Размер: ${scaleLabels[sIdx]}`;
     });
 
-    // Создаём передний слой парящих 3D-частиц перед ветвями (усиливает эффект глубины)
+    // Создаем 3D-огоньки поверх контура ёлки (Z = +0.06) и парящие частицы перед ней (Z = +0.25..+0.55)
     const fg = document.getElementById("foreground-3d");
-    for (let i = 0; i < 32; i++) {
-      const x = (Math.random() - 0.5) * 1.5;
-      const y = -0.1 - Math.random() * 1.6;
-      const z = 0.45 + Math.random() * 0.65; // Вынесены далеко вперёд перед ёлкой
-      const p = document.createElement("a-octahedron");
-      p.setAttribute("radius", "0.016");
-      p.setAttribute("position", `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
-      p.setAttribute("material", "color: #ffe082; emissive: #ffb300; emissiveIntensity: 1.4");
-      p.setAttribute("animation", `property: position; from: ${x.toFixed(2)} ${(y+0.12).toFixed(2)} ${z.toFixed(2)}; to: ${x.toFixed(2)} ${(y-0.12).toFixed(2)} ${z.toFixed(2)}; dir: alternate; loop: true; dur: ${1800 + i*90}; easing: easeInOutSine`);
-      fg.appendChild(p);
+    for (let i = 0; i < 28; i++) {
+      const t = i / 28; // от макушки к низу
+      const y = 0.65 - t * 1.32;
+      const halfWidth = 0.08 + t * 0.56;
+      const x = (Math.random() * 2 - 1) * halfWidth;
+      const z = 0.05 + (1 - Math.abs(x) / (halfWidth + 0.01)) * 0.12; // Центральные огоньки ближе к зрителю!
+
+      const bulb = document.createElement("a-sphere");
+      bulb.setAttribute("radius", "0.016");
+      bulb.setAttribute("position", `${x.toFixed(3)} ${y.toFixed(3)} ${z.toFixed(3)}`);
+      bulb.setAttribute("material", "color: #fff59d; emissive: #ffca28; emissiveIntensity: 1.8; shader: flat");
+      bulb.setAttribute("animation", `property: scale; from: 0.6 0.6 0.6; to: 1.4 1.4 1.4; dir: alternate; loop: true; dur: ${600 + (i%5)*180}; delay: ${i*60}`);
+      fg.appendChild(bulb);
+    }
+
+    // Парящие золотые искры перед ёлкой в пространстве комнаты
+    for (let i = 0; i < 24; i++) {
+      const x = (Math.random() - 0.5) * 1.6;
+      const y = 0.8 - Math.random() * 1.7;
+      const z = 0.25 + Math.random() * 0.45;
+      const spark = document.createElement("a-octahedron");
+      spark.setAttribute("radius", "0.014");
+      spark.setAttribute("position", `${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
+      spark.setAttribute("material", "color: #ffe082; emissive: #ffb300; emissiveIntensity: 1.5");
+      spark.setAttribute("animation", `property: position; from: ${x.toFixed(2)} ${(y+0.12).toFixed(2)} ${z.toFixed(2)}; to: ${x.toFixed(2)} ${(y-0.12).toFixed(2)} ${z.toFixed(2)}; dir: alternate; loop: true; dur: ${1700 + i*85}; easing: easeInOutSine`);
+      fg.appendChild(spark);
     }
 
     startBtn.addEventListener("click", async () => {
       startBtn.disabled = true;
-      startBtn.innerText = "Открываем портал...";
+      startBtn.innerText = "Запускаем камеру...";
       try {
         const arSystem = sceneEl.systems["mindar-image-system"];
         await arSystem.start();
