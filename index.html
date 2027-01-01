@@ -3,16 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Волшебная 3D-Ёлка 2K 🎄</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Новогодняя 3D-Ёлка 🎄</title>
   <script src="./aframe.min.js"></script>
   <script src="./mindar-image-aframe.prod.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      margin: 0; padding: 0;
+      width: 100vw; height: 100vh; height: 100dvh;
+      overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: transparent !important; color: #fff;
+      position: fixed; inset: 0;
     }
+    /* Растягиваем видеопоток камеры и 3D-сцену строго на весь экран телефона без черных полос */
+    video, canvas, a-scene {
+      position: fixed !important;
+      top: 0 !important; left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      object-fit: cover !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    /* Стартовый экран запуска */
     #start-screen {
       position: fixed; inset: 0; z-index: 10000;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -40,33 +58,8 @@
       border-radius: 14px; font-size: 13px; color: #ffe082; text-align: left;
     }
     #status { margin-top: 14px; font-size: 13px; color: #ffd54f; }
-    #ar-ui { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 9000; }
-    .top-bar {
-      position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .pill {
-      background: rgba(15, 12, 8, 0.68); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 215, 100, 0.25);
-      padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
-    }
-    .bottom-bar {
-      position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 12px; right: 12px;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
-    #hint-box {
-      background: rgba(15, 12, 8, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 215, 100, 0.22);
-      padding: 9px 16px; border-radius: 20px; font-size: 13px; text-align: center;
-    }
-    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; }
-    .action-btn {
-      background: rgba(15, 12, 8, 0.82); border: 1px solid rgba(255, 215, 100, 0.3);
-      color: #fff; padding: 9px 13px; border-radius: 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-    }
   </style>
   <script>
-    // Включаем 16-кратную анизотропную фильтрацию для максимальной четкости 2K-текстуры под любым углом
     AFRAME.registerComponent('hq-texture', {
       init: function () {
         this.el.addEventListener('materialtextureloaded', (e) => {
@@ -87,8 +80,8 @@
     <div class="card">
       <div style="font-size: 52px; margin-bottom: 10px;">🎄</div>
       <h1>Новогодняя 3D-Сказка</h1>
-      <p class="subtitle">Наведите камеру на метку на стене — ёлка с тёплым светом и живым снегопадом появится в комнате</p>
-      <button id="start-btn">Зажечь 3D-Ёлку ✨</button>
+      <p class="subtitle">Нажмите кнопку ниже и наведите камеру на метку на стене</p>
+      <button id="start-btn">Открыть камеру ✨</button>
       <div id="webview-warning">
         ⚠️ Откройте страницу в обычном браузере (нажмите <b>⋮</b> → <b>«Открыть в браузере»</b>).
       </div>
@@ -96,21 +89,7 @@
     </div>
   </div>
 
-  <div id="ar-ui">
-    <div class="top-bar">
-      <div class="pill">🎄 2K Ultra HD</div>
-      <div class="pill" id="track-badge">Наведите на метку</div>
-    </div>
-    <div class="bottom-bar">
-      <div id="hint-box">Покачайте телефоном влево-вправо для объёмного параллакса ✨</div>
-      <div class="controls">
-        <button class="action-btn" id="pop-btn">🚀 Вынос: МАКС</button>
-        <button class="action-btn" id="scale-btn">🔍 Размер: 100%</button>
-        <button class="action-btn" id="snow-btn">❄️ Снег: ВКЛ</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Чистая сцена без каких-либо кнопок и плашек поверх камеры -->
   <a-scene
     id="ar-scene"
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiLoading: no; uiError: no; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001;"
@@ -127,30 +106,29 @@
 
     <a-entity id="target-anchor" mindar-image-target="targetIndex: 0">
 
-      <!-- Главный контейнер ёлки (не крутится, выдвинут вперед в комнату Z = 0.72) -->
-      <a-entity id="christmas-tree" position="0 -0.65 0.72" scale="1.0 1.0 1.0">
+      <!-- Зафиксировано: Размер 130% (scale="1.3 1.3 1.3") и Вынос МАКС (Z = 0.72) -->
+      <a-entity id="christmas-tree" position="0 -0.95 0.72" scale="1.3 1.3 1.3">
 
-        <!-- 2K текстура ёлки с теплым светом и плавными краями -->
         <a-plane
           hq-texture
           src="#tree-tex"
           position="0 0 0"
-          width="1.80"
-          height="2.40"
+          width="2.05"
+          height="2.85"
           material="transparent: true; shader: flat; side: double; depthWrite: false"
         ></a-plane>
 
-        <!-- Живое пульсирующее теплое сияние на звезде (макушка) -->
-        <a-circle position="0 0.96 0.04" radius="0.16"
+        <!-- Живое пульсирующее сияние на звезде -->
+        <a-circle position="0 1.15 0.04" radius="0.18"
           material="color: #ffe082; opacity: 0.45; transparent: true; shader: flat"
           animation="property: scale; from: 0.85 0.85 0.85; to: 1.25 1.25 1.25; dir: alternate; loop: true; dur: 1200; easing: easeInOutSine"></a-circle>
 
-        <!-- Живое теплое мерцание большого фонаря слева внизу -->
-        <a-circle position="-0.46 -0.82 0.04" radius="0.12"
+        <!-- Живое мерцание фонаря у подарков -->
+        <a-circle position="-0.52 -0.98 0.04" radius="0.14"
           material="color: #ffca28; opacity: 0.5; transparent: true; shader: flat"
           animation="property: material.opacity; from: 0.25; to: 0.65; dir: alternate; loop: true; dur: 750"></a-circle>
 
-        <!-- 3D-слой живого падающего белого снега перед ёлкой в пространстве комнаты -->
+        <!-- Живой падающий 3D-снег -->
         <a-entity id="snow-layer"></a-entity>
 
       </a-entity>
@@ -167,55 +145,24 @@
     const startBtn = document.getElementById("start-btn");
     const startScreen = document.getElementById("start-screen");
     const statusText = document.getElementById("status");
-    const arUi = document.getElementById("ar-ui");
-    const trackBadge = document.getElementById("track-badge");
     const sceneEl = document.getElementById("ar-scene");
     const targetAnchor = document.getElementById("target-anchor");
     const treeRoot = document.getElementById("christmas-tree");
 
-    // Плавный выезд ёлки вперед из стены при обнаружении метки
+    // Плавный вылет ёлки вперед в комнату при наведении на метку
     targetAnchor.addEventListener("targetFound", () => {
-      trackBadge.innerText = "Ёлка в комнате ✨";
-      treeRoot.setAttribute("animation__pop", "property: position; from: 0 -0.65 -0.10; to: 0 -0.65 0.72; dur: 850; easing: easeOutBack");
+      treeRoot.setAttribute("animation__pop", "property: position; from: 0 -0.95 -0.10; to: 0 -0.95 0.72; dur: 850; easing: easeOutBack");
     });
 
-    targetAnchor.addEventListener("targetLost", () => {
-      trackBadge.innerText = "Поиск метки...";
-    });
-
-    // Кнопка регулировки выноса вперед (Z)
-    const popBtn = document.getElementById("pop-btn");
-    const zLevels = [0.72, 1.15, 0.35];
-    const zLabels = ["МАКС", "СУПЕР", "УМЕРЕННЫЙ"];
-    let zIdx = 0;
-    popBtn.addEventListener("click", () => {
-      zIdx = (zIdx + 1) % zLevels.length;
-      treeRoot.removeAttribute("animation__pop");
-      treeRoot.setAttribute("position", `0 -0.65 ${zLevels[zIdx]}`);
-      popBtn.innerText = `🚀 Вынос: ${zLabels[zIdx]}`;
-    });
-
-    // Кнопка масштаба
-    const scaleBtn = document.getElementById("scale-btn");
-    const scales = [1.0, 1.3, 0.75];
-    const scaleLabels = ["100%", "130%", "75%"];
-    let sIdx = 0;
-    scaleBtn.addEventListener("click", () => {
-      sIdx = (sIdx + 1) % scales.length;
-      const s = scales[sIdx];
-      treeRoot.setAttribute("scale", `${s} ${s} ${s}`);
-      scaleBtn.innerText = `🔍 Размер: ${scaleLabels[sIdx]}`;
-    });
-
-    // Генерируем 65 объёмных белых снежинок, падающих перед ёлкой на разной глубине (Z от +0.10 до +0.75)
+    // 70 объёмных белых снежинок перед ёлкой
     const snowLayer = document.getElementById("snow-layer");
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 70; i++) {
       const flake = document.createElement("a-sphere");
-      const x = (Math.random() - 0.5) * 1.75;
+      const x = (Math.random() - 0.5) * 1.95;
       const z = 0.08 + Math.random() * 0.68;
       const radius = 0.008 + Math.random() * 0.012;
-      const startY = 1.15 + Math.random() * 0.4;
-      const endY = -1.15;
+      const startY = 1.35 + Math.random() * 0.4;
+      const endY = -1.35;
       const dur = 3500 + Math.random() * 4000;
       const delay = Math.random() * 4000;
 
@@ -226,25 +173,23 @@
       snowLayer.appendChild(flake);
     }
 
-    // Кнопка включения/выключения снегопада
-    const snowBtn = document.getElementById("snow-btn");
-    let snowOn = true;
-    snowBtn.addEventListener("click", () => {
-      snowOn = !snowOn;
-      snowLayer.setAttribute("visible", snowOn);
-      snowBtn.innerText = snowOn ? "❄️ Снег: ВКЛ" : "❄️ Снег: ВЫКЛ";
-    });
-
     startBtn.addEventListener("click", async () => {
       startBtn.disabled = true;
       startBtn.innerText = "Запускаем камеру...";
       try {
+        // Пытаемся перевести браузер в настоящий полноэкранный режим (скрывает адресную строку)
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+
         const arSystem = sceneEl.systems["mindar-image-system"];
         await arSystem.start();
         document.documentElement.style.background = "transparent";
         document.body.style.background = "transparent";
         startScreen.style.display = "none";
-        arUi.style.display = "block";
       } catch (err) {
         startBtn.disabled = false;
         startBtn.innerText = "Попробовать снова ✨";
